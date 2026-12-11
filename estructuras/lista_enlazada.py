@@ -80,8 +80,8 @@ class ListaEnlazada:
             nodo_reemplazo =nodo_anterior
             self._tamano -= 1
 
-        if eliminado and posicion_nodo == (self._tamano -1):
-            self._ultimo    = nodo_reemplazo
+        if eliminado and posicion_nodo == self._tamano:
+            self._ultimo = nodo_reemplazo
 
         return eliminado
 

@@ -1,15 +1,18 @@
+from __future__ import annotations
+from typing import Generic, TypeVar
 from estructuras.nodo import Nodo
 from util.recursion import buscar_recursivo
 
-class ListaEnlazada:
+T = TypeVar("T")
+class ListaEnlazada(Generic[T]):
     """Almacena elementos en nodos enlazados"""
 
-    def __init__ (self):
-        self._cabeza = None
-        self._ultimo = None
-        self._tamano = 0
+    def __init__ (self) -> None:
+        self._cabeza: Nodo[T] | None = None
+        self._ultimo:  Nodo[T] | None = None
+        self._tamano:int = 0
 
-    def insertar_inicio(self, dato):
+    def insertar_inicio(self, dato: T) -> None:
         """Metodo que permite insertar un nodo al inicio de la lista,
          validando que si ya el inicio tiene un valor este dato no se pierda"""
         nuevo_dato = Nodo(dato)
@@ -23,7 +26,7 @@ class ListaEnlazada:
             self._cabeza.insertar_siguiemte(dato_temporal)
         self._tamano += 1
 
-    def insertar_final(self, dato):
+    def insertar_final(self, dato: T) -> None:
         """Agregar un dato al final de la lista , validando que si ya existe un valor al ultimo 
         se actualice correctamente"""
         nuevo_dato = Nodo(dato)
@@ -38,7 +41,7 @@ class ListaEnlazada:
 
         self._tamano +=1
 
-    def insertar_en(self, pos, dato):
+    def insertar_en(self, pos: int, dato: T) -> None:
         """Inserta un dato en la posicion indicada, calidando que la posicion exista en la lista"""
 
         if pos < 0 or pos >= self._tamano:
@@ -60,7 +63,7 @@ class ListaEnlazada:
             nodo_anterior.insertar_siguiente(nuevo_dato)
             self._tamano += 1
 
-    def eliminar(self, dato):
+    def eliminar(self, dato:T) -> bool:
         """Elimina el nodo que corresponde con el dato ingresado"""
         posicion_nodo = self.buscar(dato)
         nodo_reemplazo = None
@@ -86,7 +89,7 @@ class ListaEnlazada:
         return eliminado
 
 
-    def buscar(self, dato):
+    def buscar(self, dato:T) ->int:
         """Busca si el dato ingresado existe en la lista y retorna su posicion o -1
           en caso de que no exista"""
 
@@ -106,7 +109,7 @@ class ListaEnlazada:
 
         return posicion
 
-    def obtener(self, pos):
+    def obtener(self, pos:int) -> Nodo[T]:
         """Retorna el nodo que corresponde a la posicion ingresada o lanza indexError
           en caso de que la posicion no sea valida"""
         posicion_actual = 0
@@ -121,11 +124,11 @@ class ListaEnlazada:
 
         return nodo_buscado
     
-    def __len__(self):
+    def __len__(self) -> int:
         """Retorna la longitud de la lista"""
         return self._tamano
 
-    def esta_vacia(self):
+    def esta_vacia(self) -> bool:
         """Indica con True o False si la lista contiene o no datos"""
         esta_vacia = False
 
@@ -134,13 +137,14 @@ class ListaEnlazada:
 
         return esta_vacia 
     
-    def __str__(self):
+    def __str__(self) -> str:
         """Devuelve la lista como texto"""
         str_lista = "{"
         nodo_actual = self._cabeza
 
         for i in range (self._tamano):
-            str_lista += nodo_actual.obtener_dato() 
+            str_lista += str(nodo_actual.obtener_dato())
+
             if i < (self._tamano - 1):
                 str_lista += ","
 

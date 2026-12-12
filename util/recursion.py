@@ -13,7 +13,7 @@ def sumar_valores(nodo: Nodo[T]) -> float:
     
     # Caso recursivo: suma el valor del pedido actual al total obtenido de los poedidos siguientes.
     # Es recursion lineal, ya que las referencias entre nodos se ajustan despues de la llamada recursiva.
-    return Nodo.obtener_dato().valor + sumar_valores(nodo.obtener_siguiente())
+    return nodo.obtener_dato().valor + sumar_valores(nodo.obtener_siguiente())
 
 
 def contar_urgentes(nodo: Nodo[T] | None) -> int:

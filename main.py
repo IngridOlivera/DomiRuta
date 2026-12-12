@@ -87,7 +87,7 @@ def mostrar_historial(clientes: ListaEnlazada[Cliente]) -> None:
     nodo = nodo_inicial
 
     while nodo is not None:
-        pedido = pedido.obtener_dato()
+        pedido = nodo.obtener_dato()
         print(str(pedido))
         nodo = nodo.obtener_siguiente()
 

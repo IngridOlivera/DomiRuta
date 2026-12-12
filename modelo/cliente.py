@@ -1,7 +1,11 @@
-class Cliente:
-    """Clase modelo para almacenar la informacion de los uruarios de DomiRuta"""
+from estructuras.lista_enlazada import ListaEnlazada
+from modelo.pedido import Pedido
 
-    def __init__(self, codigo, telefono, barrio):
+class Cliente:
+    """Clase modelo para almacenar la informacion de los usuarios de DomiRuta"""
+
+    def __init__(self, codigo: int, nombre: str, telefono: str, barrio: str) -> None:
         self.codigo = codigo
         self.telefono = telefono
         self.barrio = barrio
+        self.historial = ListaEnlazada[Pedido] = ListaEnlazada()

@@ -22,7 +22,7 @@ class ListaEnlazada(Generic[T]):
             self._ultimo = self._cabeza
         else: 
             dato_temporal = self._cabeza
-            self.cabeza = nuevo_dato
+            self._cabeza = nuevo_dato
             self._cabeza.insertar_siguiente(dato_temporal)
 
         self._tamano += 1
@@ -116,7 +116,7 @@ class ListaEnlazada(Generic[T]):
         posicion_actual = 0
         nodo_buscado = self._cabeza
 
-        if pos < 0 or pos >= self._tamano:
+        if self._cabeza is not None and (pos < 0 or pos >= self._tamano):
             raise IndexError("La posicion indicada no es valida")
 
         while posicion_actual != pos:

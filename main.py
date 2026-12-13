@@ -27,7 +27,7 @@ def buscar_cliente(clientes: ListaEnlazada[Cliente], codigo: int) -> Cliente | N
     """Busca un cliente por su código en la lista enlazada."""
     nodo = None
 
-    if clientes is not None:
+    if clientes is not None and not clientes.esta_vacia():
         nodo = clientes.obtener(0)
 
     while nodo is not None:
@@ -78,7 +78,7 @@ def mostrar_historial(clientes: ListaEnlazada[Cliente]) -> None:
     print(f"\nHistorial de {cliente.nombre}")
     nodo_inicial = None
 
-    if cliente.historial is not None:
+    if cliente.historial is not None and not cliente.historial.esta_vacia():
         nodo_inicial = cliente.historial.obtener(0)
 
     if nodo_inicial is None:

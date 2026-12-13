@@ -116,7 +116,7 @@ class ListaEnlazada(Generic[T]):
         posicion_actual = 0
         nodo_buscado = self._cabeza
 
-        if self._cabeza is not None and (pos < 0 or pos >= self._tamano):
+        if pos < 0 or pos >= self._tamano:
             raise IndexError("La posicion indicada no es valida")
 
         while posicion_actual != pos:

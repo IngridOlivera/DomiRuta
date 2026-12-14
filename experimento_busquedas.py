@@ -7,7 +7,6 @@ from estructuras.lista_enlazada import ListaEnlazada
 from estructuras.tabla_hash import TablaHash
 from modelo.cliente import Cliente
 
-
 def buscar_en_lista(clientes: ListaEnlazada[Cliente], codigo: int) -> Cliente | None:
     """Busca un cliente por su código recorriendo la lista desde el inicio."""
     nodo = None if clientes.esta_vacia() else clientes.obtener(0)

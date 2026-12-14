@@ -55,5 +55,3 @@ Para repetir el experimento se puede ejecutar `python experimento_busquedas.py`.
 ## Pruebas
 
 En `pruebas.py` se revisan las operaciones de la lista enlazada y los casos mínimos disponibles hasta la fase 2: eliminar de una lista vacía, invertir una lista, cancelar un pedido y deshacer la operación, atender los pedidos según su prioridad, manejar colisiones en la tabla hash y conservar los datos al redimensionarla.
-
-En la última ejecución realizada pasaron las 21 pruebas. Los casos del árbol binario quedan pendientes para la fase 3.

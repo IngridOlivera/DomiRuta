@@ -4,4 +4,4 @@ class Operacion:
     def __init__ (self, tipo: str, dato_afectado, estado_anterior) -> None:
         self.tipo = tipo
         self.dato_afectado = dato_afectado
-        self.estaddo_anterior = estado_anterior
+        self.estado_anterior = estado_anterior

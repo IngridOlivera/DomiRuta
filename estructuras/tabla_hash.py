@@ -10,7 +10,6 @@ class _Entrada(Generic[T]):
         self.clave = clave
         self.valor = valor
 
-
 class TablaHash(Generic[T]):
     """Almacena datos por clave entera y maneja las colisiones por encadenamiento."""
 

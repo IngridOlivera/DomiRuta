@@ -8,9 +8,10 @@ from estructuras.tabla_hash import TablaHash
 from modelo.cliente import Cliente
 from modelo.operacion import Operacion
 from modelo.pedido import EstadoPedido, Pedido
+from servicios.directorio_clientes import DirectorioClientes
 from util.recursion import sumar_valores, contar_urgentes
 
-def registrar_cliente(clientes: TablaHash[Cliente]) -> None:
+def registrar_cliente(clientes: TablaHash[Cliente], directorio: DirectorioClientes) -> None:
     """Registra un cliente con un código único"""
     codigo = int(input("Código del cliente: "))
 
@@ -25,12 +26,26 @@ def registrar_cliente(clientes: TablaHash[Cliente]) -> None:
     if not (nombre and telefono and barrio):
         raise ValueError("El nombre, el teléfono y el barrio son requeridos")
 
-    clientes.insertar(codigo, Cliente(codigo, nombre, telefono, barrio))
+    cliente = Cliente(codigo, nombre, telefono, barrio)
+    clientes.insertar(codigo, cliente)
+    directorio.insertar(cliente)
     print(f"Cliente {nombre} registrado")
 
 def buscar_cliente(clientes: TablaHash[Cliente], codigo: int) -> Cliente | None:
     """Busca un cliente por su código en la tabla hash."""
     return clientes.buscar(codigo)
+
+def mostrar_clientes(clientes) -> None:
+    """Muestra los clientes de un reporte o indica si no hay resultados."""
+    encontrado = False
+
+    for cliente in clientes:
+        encontrado = True
+        print(f"Código: {cliente.codigo} | Nombre: {cliente.nombre} | "
+              f"Teléfono: {cliente.telefono} | Barrio: {cliente.barrio}")
+        
+    if not encontrado:
+        print("No hay clientes para mostrar.")
 
 def crear_pedido(clientes: TablaHash[Cliente], siguiente: int,
                  espera: ColaPrioridad, operaciones: Pila,
@@ -230,6 +245,7 @@ def mostrar_historial(clientes: TablaHash[Cliente]) -> None:
 def main() -> None:
     """Ejecuta el menú de DomiRuta"""
     clientes: TablaHash[Cliente] = TablaHash()
+    directorio = DirectorioClientes()
     pedidos: ListaEnlazada[Pedido] = ListaEnlazada()
     espera = ColaPrioridad()
     operaciones = Pila()
@@ -245,12 +261,14 @@ def main() -> None:
         print("6. Ver cola de espera")
         print("7. Deshacer última operación")
         print("8. Buscar cliente por código")
+        print("9. Ver clientes ordenados")
+        print("10. Ver clientes por rango de códigos")
         print("0. Salir")
         opcion = input("Elige una opción: ").strip()
 
         try:
             if opcion == "1":
-                registrar_cliente(clientes)
+                registrar_cliente(clientes, directorio)
             elif opcion == "2":
                 siguiente = crear_pedido(clientes, siguiente, espera, operaciones, pedidos)
             elif opcion == "3":
@@ -274,6 +292,12 @@ def main() -> None:
                 else:
                     print(f"Código: {cliente.codigo} | Nombre: {cliente.nombre} | "
                           f"Teléfono: {cliente.telefono} | Barrio: {cliente.barrio}")
+            elif opcion == "9":
+                mostrar_clientes(directorio.clientes_ordenados())
+            elif opcion == "10":
+                inicio = int(input("Código inicial: "))
+                fin = int(input("Código final: "))
+                mostrar_clientes(directorio.clientes_en_rango(inicio, fin))
             elif opcion == "0":
                 return
             else:

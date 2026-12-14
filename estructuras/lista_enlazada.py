@@ -93,22 +93,7 @@ class ListaEnlazada(Generic[T]):
     def buscar(self, dato:T) ->int:
         """Busca si el dato ingresado existe en la lista y retorna su posicion o -1
           en caso de que no exista"""
-
-        posicion = 0
-        nodo_actual = self._cabeza
-
-        while nodo_actual is not None:
-            
-            if nodo_actual.obtener_dato()  == dato:
-                break
-
-            nodo_actual = nodo_actual.obtener_siguiente()
-            posicion += 1
-
-        if nodo_actual is None:
-            posicion = -1
-
-        return posicion
+        return buscar_recursivo(self._cabeza, dato)
 
     def obtener(self, pos:int) -> Nodo[T]:
         """Retorna el nodo que corresponde a la posicion ingresada o lanza indexError

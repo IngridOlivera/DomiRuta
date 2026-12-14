@@ -79,7 +79,7 @@ def buscar_pedido(pedidos: ListaEnlazada[Pedido], identificador: int) -> Pedido 
         
         nodo = nodo.obtener_siguiente()
     
-    return None
+    return pedido
 
 def asignar_pedido(espera: ColaPrioridad, operaciones: Pila) -> None:
     """Asigna el siguiente pedido según su prioridad."""

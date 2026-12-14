@@ -1,4 +1,4 @@
-# Análisis - Fases 1 y 2
+# Análisis
 
 ## Lista enlazada
 
@@ -41,7 +41,7 @@ El factor de carga se calcula dividiendo la cantidad de elementos entre la capac
 
 ## Comparación de búsqueda
 
-Se generaron 10.000 clientes con códigos diferentes y se guardaron los mismos datos en una lista enlazada y una tabla hash. Después se seleccionaron 1.000 códigos existentes y se buscaron en ambas estructuras Para medir los tiempos se utilizó `time.perf_counter()`; la medición se hizo a partir de las búsquedas, no de la creación de los clientes.
+Se generaron 10.000 clientes con códigos diferentes y se guardaron los mismos datos en una lista enlazada y una tabla hash. Después se seleccionaron 1.000 códigos existentes y se buscaron en ambas estructuras. Para la lista se usó un recorrido iterativo que compara el código de cada cliente. Para medir los tiempos se utilizó `time.perf_counter()`; la medición incluye las búsquedas, no la creación de los clientes.
 
 | Estructura | Tiempo para 1.000 búsquedas | Clientes encontrados |
 |---|---:|---:|
@@ -52,6 +52,16 @@ En esta ejecución, la tabla hash fue más rápida. La lista enlazada debe recor
 
 Para repetir el experimento se puede ejecutar `python experimento_busquedas.py`. Se usó una semilla fija para generar los códigos y poder repetir las mismas búsquedas.
 
+## Árbol binario de búsqueda
+
+En la fase 3 se incorporó un árbol binario de búsqueda para organizar los clientes por código. En cada nodo, los códigos menores se ubican en la rama izquierda y los mayores en la derecha. Los clientes se comparan por su código, lo que permite mantenerlos ordenados.
+
+El árbol permite insertar, buscar y eliminar datos. Para eliminar se tienen en cuenta los casos de un nodo sin hijos, con un hijo o con dos hijos. También permite calcular la altura, contar nodos y hojas, y hacer recorridos en preorden, inorden, postorden y por niveles. La altura se mide en aristas: un árbol vacío tiene altura -1 y uno con solo la raíz tiene altura 0.
+
+El directorio utiliza el recorrido inorden para mostrar los clientes de menor a mayor código. Para el reporte por rango solo se recorren las ramas que pueden contener clientes entre los límites indicados. La tabla hash se sigue utilizando para buscar un cliente por código.
+
 ## Pruebas
 
-En `pruebas.py` se revisan las operaciones de la lista enlazada y los casos mínimos disponibles hasta la fase 2: eliminar de una lista vacía, invertir una lista, cancelar un pedido y deshacer la operación, atender los pedidos según su prioridad, manejar colisiones en la tabla hash y conservar los datos al redimensionarla.
+En `pruebas.py` se revisan las operaciones de la lista enlazada y los ocho casos mínimos del proyecto. Entre ellos están la cancelación y su reversión, la prioridad de los pedidos, las colisiones y el redimensionamiento de la tabla hash, y el recorrido y la eliminación de la raíz del árbol.
+
+También hay pruebas adicionales para los métodos y recorridos del árbol y los reportes del directorio. En la última ejecución pasaron las 30 pruebas.

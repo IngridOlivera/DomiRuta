@@ -29,6 +29,8 @@ python main.py
 6. **Ver cola de espera:** muestra primero los pedidos urgentes y luego los normales.
 7. **Deshacer última operación:** revierte la creación, asignación o cancelación más reciente.
 8. **Buscar cliente por código:** consulta los datos del cliente en la tabla hash.
+9. **Ver clientes ordenados:** muestra los clientes ordenados por código.
+10. **Ver clientes por rango de códigos:** muestra los clientes entre dos códigos, incluyendo los límites.
 0. **Salir:** termina la ejecución del programa.
 
 Los datos se guardan en memoria durante la ejecución; al cerrar el programa se pierden.
@@ -41,7 +43,7 @@ Para ejecutar las pruebas disponibles:
 python pruebas.py
 ```
 
-El archivo incluye pruebas de la lista enlazada y los casos mínimos disponibles de las fases 1 y 2, incluidos la prioridad de los pedidos, deshacer una cancelación y las colisiones y el redimensionamiento de la tabla hash.
+El archivo incluye los ocho casos mínimos del proyecto y pruebas adicionales para la lista enlazada, la tabla hash, el árbol binario y el directorio de clientes.
 
 Para repetir la comparación de búsquedas entre la lista y la tabla hash:
 
@@ -53,4 +55,4 @@ Los resultados de una ejecución se encuentran en `ANALISIS.md`.
 
 ## Estado del proyecto
 
-Se implementaron los nodos, la lista enlazada, las funciones recursivas, la pila, las colas y la tabla hash. Los clientes se buscan por código en la tabla hash y cada cliente tiene una lista con su historial de pedidos. El árbol binario corresponde a la fase 3.
+Se implementaron los nodos, la lista enlazada, las funciones recursivas, la pila, las colas, la tabla hash y el árbol binario de búsqueda. Los clientes se buscan por código en la tabla hash y se organizan en el árbol para generar los reportes ordenados y por rango. Cada cliente tiene una lista con su historial de pedidos.

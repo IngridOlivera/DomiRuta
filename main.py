@@ -8,7 +8,7 @@ from estructuras.tabla_hash import TablaHash
 from modelo.cliente import Cliente
 from modelo.operacion import Operacion
 from modelo.pedido import EstadoPedido, Pedido
-from util.recursion import sumar_valores
+from util.recursion import sumar_valores, contar_urgentes
 
 def registrar_cliente(clientes: TablaHash[Cliente]) -> None:
     """Registra un cliente con un código único"""
@@ -78,6 +78,9 @@ def buscar_pedido(pedidos: ListaEnlazada[Pedido], identificador: int) -> Pedido 
             break
         
         nodo = nodo.obtener_siguiente()
+
+    if nodo is None:
+        pedido = None
     
     return pedido
 
@@ -220,6 +223,7 @@ def mostrar_historial(clientes: TablaHash[Cliente]) -> None:
 
     try:
         print(f"Total de pedidos: {sumar_valores(nodo_inicial):.2f}")
+        print(f"Total de pedidos urgentes: {contar_urgentes(nodo_inicial)}")
     except RecursionError:
         print("El historial supera el límite de recursión para calcular el total.")
 

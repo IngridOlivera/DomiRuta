@@ -1,17 +1,19 @@
 import unittest
 from unittest.mock import patch
+from estructuras.arbol_bst import ArbolBST
 from estructuras.cola_prioridad import ColaPrioridad
 from estructuras.lista_enlazada import ListaEnlazada
 from estructuras.nodo import Nodo
 from estructuras.pila import Pila
 from estructuras.tabla_hash import TablaHash
-from main import cancelar_pedido, crear_pedido, deshacer
+from main import cancelar_pedido, crear_pedido, deshacer, registrar_cliente
 from modelo.cliente import Cliente
 from modelo.pedido import EstadoPedido, Pedido
+from servicios.directorio_clientes import DirectorioClientes
 from util.recursion import invertir_lista
 
 class PruebasDomiRuta(unittest.TestCase):
-    """Comprueba los casos del proyecto que ya se pueden ejecutar."""
+    """Comprueba los ocho casos mínimos del proyecto."""
 
     def test_01_eliminar_de_lista_vacia(self):
         """Eliminar de una lista vacía retorna False sin lanzar errores."""
@@ -64,6 +66,40 @@ class PruebasDomiRuta(unittest.TestCase):
         for identificador in (2, 4, 1, 3):
             self.assertEqual(espera.desencolar().obtener_dato().id, identificador)
         self.assertTrue(espera.esta_vacia())
+
+    def test_05_colisiones_tabla_hash(self):
+        """Los códigos 3, 14 y 25 quedan en la posición 3 y se encuentran."""
+        tabla = TablaHash()
+        for clave in (3, 14, 25):
+            tabla.insertar(clave, str(clave))
+        self.assertEqual(len(tabla._tabla[3]), 3)
+        for clave in (3, 14, 25):
+            self.assertEqual(tabla.buscar(clave), str(clave))
+
+    def test_06_redimensionamiento_tabla_hash(self):
+        """Al insertar 12 elementos, la tabla se amplía y conserva los datos."""
+        tabla = TablaHash()
+        for clave in range(12):
+            tabla.insertar(clave, str(clave))
+        self.assertEqual(tabla._capacidad, 23)
+        for clave in range(12):
+            self.assertEqual(tabla.buscar(clave), str(clave))
+        self.assertAlmostEqual(tabla.factor_carga(), 12 / 23)
+
+    def test_07_arbol_inorden(self):
+        """El recorrido inorden retorna los elementos del árbol ordenados."""
+        arbol = ArbolBST()
+        for dato in (50, 30, 70, 20, 40, 60, 80):
+            arbol.insertar(dato)
+        self.assertEqual(list(arbol.inorden()), [20, 30, 40, 50, 60, 70, 80])
+
+    def test_08_eliminar_raiz_con_dos_hijos(self):
+        """Eliminar la raíz conserva los demás elementos del árbol."""
+        arbol = ArbolBST()
+        for dato in (50, 30, 70, 20, 40, 60, 80):
+            arbol.insertar(dato)
+        self.assertTrue(arbol.eliminar(50))
+        self.assertEqual(list(arbol.inorden()), [20, 30, 40, 60, 70, 80])
 
 class PruebasListaEnlazada(unittest.TestCase):
     """Pruebas adicionales de los métodos de la lista enlazada."""
@@ -167,24 +203,7 @@ class PruebasListaEnlazada(unittest.TestCase):
         self.assertEqual(str(self.lista), "{A,B}")
 
 class PruebasTablaHash(unittest.TestCase):
-    """Comprueba las operaciones y los casos mínimos de la tabla hash."""
-
-    def test_colisiones(self):
-        tabla = TablaHash()
-        for clave in (3, 14, 25):
-            tabla.insertar(clave, str(clave))
-        self.assertEqual(len(tabla._tabla[3]), 3)
-        for clave in (3, 14, 25):
-            self.assertEqual(tabla.buscar(clave), str(clave))
-
-    def test_redimensionamiento_conserva_los_datos(self):
-        tabla = TablaHash()
-        for clave in range(12):
-            tabla.insertar(clave, str(clave))
-        self.assertEqual(tabla._capacidad, 23)
-        for clave in range(12):
-            self.assertEqual(tabla.buscar(clave), str(clave))
-        self.assertAlmostEqual(tabla.factor_carga(), 12 / 23)
+    """Comprueba operaciones adicionales de la tabla hash."""
 
     def test_actualizar_y_eliminar_claves_con_colisiones(self):
         tabla = TablaHash()
@@ -200,6 +219,78 @@ class PruebasTablaHash(unittest.TestCase):
         self.assertEqual(tabla.buscar(25), "C")
         self.assertFalse(tabla.eliminar(14))
         self.assertAlmostEqual(tabla.factor_carga(), 2 / 11)
+
+
+class PruebasArbolBST(unittest.TestCase):
+    """Comprueba los recorridos y operaciones del árbol binario."""
+
+    def setUp(self):
+        self.arbol = ArbolBST()
+        for dato in (50, 30, 70, 20, 40, 60, 80):
+            self.arbol.insertar(dato)
+
+    def test_recorridos(self):
+        self.assertEqual(list(self.arbol.preorden()), [50, 30, 20, 40, 70, 60, 80])
+        self.assertEqual(list(self.arbol.postorden()), [20, 40, 30, 60, 80, 70, 50])
+        self.assertEqual(list(self.arbol.por_niveles()), [50, 30, 70, 20, 40, 60, 80])
+
+    def test_propiedades_y_busqueda(self):
+        self.assertEqual(self.arbol.minimo(), 20)
+        self.assertEqual(self.arbol.maximo(), 80)
+        self.assertEqual(self.arbol.altura(), 2)
+        self.assertEqual(self.arbol.contar_nodos(), 7)
+        self.assertEqual(self.arbol.contar_hojas(), 4)
+        self.assertEqual(self.arbol.buscar(40), 40)
+        self.assertIsNone(self.arbol.buscar(99))
+        self.arbol.insertar(40)
+        self.assertEqual(self.arbol.contar_nodos(), 7)
+
+    def test_eliminar_hoja_y_nodo_con_un_hijo(self):
+        self.assertTrue(self.arbol.eliminar(20))
+        self.assertTrue(self.arbol.eliminar(30))
+        self.assertEqual(list(self.arbol.inorden()), [40, 50, 60, 70, 80])
+        self.assertFalse(self.arbol.eliminar(99))
+
+    def test_arbol_vacio(self):
+        arbol = ArbolBST()
+        self.assertIsNone(arbol.minimo())
+        self.assertIsNone(arbol.maximo())
+        self.assertIsNone(arbol.buscar(1))
+        self.assertFalse(arbol.eliminar(1))
+        self.assertEqual(arbol.altura(), -1)
+        self.assertEqual(arbol.contar_nodos(), 0)
+        self.assertEqual(arbol.contar_hojas(), 0)
+        self.assertEqual(list(arbol.por_niveles()), [])
+
+
+class PruebasDirectorioClientes(unittest.TestCase):
+    """Comprueba los reportes de clientes ordenados y por rango."""
+
+    def setUp(self):
+        self.directorio = DirectorioClientes()
+        self.clientes = TablaHash()
+        for codigo in (50, 30, 70, 20, 40, 60, 80):
+            with patch("builtins.input", side_effect=(str(codigo), "Ana", "123", "Centro")):
+                registrar_cliente(self.clientes, self.directorio)
+
+    def test_orden_y_mismos_clientes_de_la_tabla(self):
+        clientes = list(self.directorio.clientes_ordenados())
+        self.assertEqual([c.codigo for c in clientes], [20, 30, 40, 50, 60, 70, 80])
+        for cliente in clientes:
+            self.assertIs(self.clientes.buscar(cliente.codigo), cliente)
+
+    def test_rango_inclusivo_y_sin_resultados(self):
+        clientes = self.directorio.clientes_en_rango(30, 60)
+        self.assertEqual([c.codigo for c in clientes], [30, 40, 50, 60])
+        self.assertEqual(list(self.directorio.clientes_en_rango(31, 39)), [])
+        self.assertEqual([c.codigo for c in self.directorio.clientes_en_rango(50, 50)], [50])
+        with self.assertRaises(ValueError):
+            self.directorio.clientes_en_rango(60, 30)
+
+    def test_cliente_repetido_no_se_agrega_al_directorio(self):
+        with patch("builtins.input", return_value="30"):
+            registrar_cliente(self.clientes, self.directorio)
+        self.assertEqual(len(list(self.directorio.clientes_ordenados())), 7)
 
 
 if __name__ == "__main__":

@@ -4,12 +4,13 @@ from estructuras.lista_enlazada import ListaEnlazada
 from estructuras.cola_prioridad import ColaPrioridad
 from estructuras.nodo import Nodo
 from estructuras.pila import Pila
+from estructuras.tabla_hash import TablaHash
 from modelo.cliente import Cliente
 from modelo.operacion import Operacion
 from modelo.pedido import EstadoPedido, Pedido
 from util.recursion import sumar_valores
 
-def registrar_cliente(clientes: ListaEnlazada[Cliente]) -> None:
+def registrar_cliente(clientes: TablaHash[Cliente]) -> None:
     """Registra un cliente con un código único"""
     codigo = int(input("Código del cliente: "))
 
@@ -24,28 +25,16 @@ def registrar_cliente(clientes: ListaEnlazada[Cliente]) -> None:
     if not (nombre and telefono and barrio):
         raise ValueError("El nombre, el teléfono y el barrio son requeridos")
 
-    clientes.insertar_final(Cliente(codigo, nombre, telefono, barrio))
+    clientes.insertar(codigo, Cliente(codigo, nombre, telefono, barrio))
     print(f"Cliente {nombre} registrado")
 
-def buscar_cliente(clientes: ListaEnlazada[Cliente], codigo: int) -> Cliente | None:
-    """Busca un cliente por su código en la lista enlazada."""
-    nodo = None
+def buscar_cliente(clientes: TablaHash[Cliente], codigo: int) -> Cliente | None:
+    """Busca un cliente por su código en la tabla hash."""
+    return clientes.buscar(codigo)
 
-    if clientes is not None and not clientes.esta_vacia():
-        nodo = clientes.obtener(0)
-
-    while nodo is not None:
-        cliente = nodo.obtener_dato()
-
-        if cliente.codigo == codigo:
-            return cliente
-
-        nodo = nodo.obtener_siguiente()
-
-    return None
-
-def crear_pedido(clientes: ListaEnlazada[Cliente], siguiente: int,
-                 espera: ColaPrioridad, operaciones: Pila) -> int:
+def crear_pedido(clientes: TablaHash[Cliente], siguiente: int,
+                 espera: ColaPrioridad, operaciones: Pila,
+                 pedidos: ListaEnlazada[Pedido]) -> int:
     """Agrega un pedido al historial y devuelve el siguiente id que podrá usarse"""
     codigo = int(input("Código del cliente: "))
     cliente = buscar_cliente(clientes, codigo)
@@ -68,19 +57,28 @@ def crear_pedido(clientes: ListaEnlazada[Cliente], siguiente: int,
     
     pedido = Pedido(siguiente, codigo, descripcion, valor, barrio_destino, urgente == "s", EstadoPedido.EN_ESPERA)
     cliente.historial.insertar_final(pedido)
+    pedidos.insertar_final(pedido)
     espera.encolar(Nodo(pedido))
     operaciones.apilar(Nodo(Operacion("crear", pedido, None)))
     print(f"Pedido {siguiente} registrado.")
     return siguiente + 1
 
-def buscar_pedido(clientes: ListaEnlazada[Cliente], identificador: int) -> Pedido | None:
-    """Busca un pedido en los historiales de los clientes."""
-    for posicion in range(len(clientes)):
-        cliente = clientes.obtener(posicion).obtener_dato()
-        for indice in range(len(cliente.historial)):
-            pedido = cliente.historial.obtener(indice).obtener_dato()
-            if pedido.id == identificador:
-                return pedido
+def buscar_pedido(pedidos: ListaEnlazada[Pedido], identificador: int) -> Pedido | None:
+    """Busca un pedido por su identificador."""
+    nodo = None
+    pedido = None
+    
+    if not pedidos.esta_vacia():
+        nodo = pedidos.obtener(0)
+
+    while nodo is not None:
+        pedido = nodo.obtener_dato()
+
+        if pedido.id == identificador:
+            break
+        
+        nodo = nodo.obtener_siguiente()
+    
     return None
 
 def asignar_pedido(espera: ColaPrioridad, operaciones: Pila) -> None:
@@ -142,29 +140,35 @@ def restaurar_en_espera(espera: ColaPrioridad, pedido: Pedido, posicion: int) ->
     while not nueva_espera.esta_vacia():
         espera.encolar(nueva_espera.desencolar())
 
-def cancelar_pedido(clientes: ListaEnlazada[Cliente], espera: ColaPrioridad,
+def cancelar_pedido(pedidos: ListaEnlazada[Pedido], espera: ColaPrioridad,
                     operaciones: Pila) -> None:
     """Cancela un pedido y registra la operación para poder deshacerla."""
     identificador = int(input("Identificador del pedido: "))
-    pedido = buscar_pedido(clientes, identificador)
+    pedido = buscar_pedido(pedidos, identificador)
+
     if pedido is None:
         print("No se encontró el pedido.")
         return
+    
     if pedido.estado in (EstadoPedido.CANCELADO, EstadoPedido.ENTREGADO):
         print("El pedido no se puede cancelar en su estado actual.")
         return
+    
     operacion = Operacion("cancelar", pedido, pedido.estado)
+
     if pedido.estado == EstadoPedido.EN_ESPERA:
         operacion.posicion = quitar_de_espera(espera, pedido)
+
         if operacion.posicion == -1:
             print("El pedido no se encuentra en la cola de espera.")
             return
+    
     pedido.estado = EstadoPedido.CANCELADO
     operaciones.apilar(Nodo(operacion))
     print(f"Pedido {pedido.id} cancelado.")
 
-def deshacer(clientes: ListaEnlazada[Cliente], espera: ColaPrioridad,
-             operaciones: Pila) -> None:
+def deshacer(clientes: TablaHash[Cliente], espera: ColaPrioridad,
+             operaciones: Pila, pedidos: ListaEnlazada[Pedido]) -> None:
     """Revierte la última operación realizada sobre un pedido."""
     if operaciones.esta_vacia():
         print("No hay operaciones para deshacer.")
@@ -178,6 +182,7 @@ def deshacer(clientes: ListaEnlazada[Cliente], espera: ColaPrioridad,
         quitar_de_espera(espera, pedido)
         cliente = buscar_cliente(clientes, pedido.codigo_cliente)
         cliente.historial.eliminar(pedido)
+        pedidos.eliminar(pedido)
     elif operacion.tipo == "asignar":
         pedido.estado = operacion.estado_anterior
         restaurar_en_espera(espera, pedido, 0)
@@ -188,7 +193,7 @@ def deshacer(clientes: ListaEnlazada[Cliente], espera: ColaPrioridad,
     
     print(f"Se deshizo la operación {operacion.tipo} del pedido {pedido.id}.")
 
-def mostrar_historial(clientes: ListaEnlazada[Cliente]) -> None:
+def mostrar_historial(clientes: TablaHash[Cliente]) -> None:
     """Muestra los pedidos del cliente y calcula el total de sus pedidos."""
     codigo = int(input("Código del cliente: "))
     cliente = buscar_cliente(clientes, codigo)
@@ -220,7 +225,8 @@ def mostrar_historial(clientes: ListaEnlazada[Cliente]) -> None:
 
 def main() -> None:
     """Ejecuta el menú de DomiRuta"""
-    clientes: ListaEnlazada[Cliente] = ListaEnlazada()
+    clientes: TablaHash[Cliente] = TablaHash()
+    pedidos: ListaEnlazada[Pedido] = ListaEnlazada()
     espera = ColaPrioridad()
     operaciones = Pila()
     siguiente = 1
@@ -234,6 +240,7 @@ def main() -> None:
         print("5. Cancelar pedido")
         print("6. Ver cola de espera")
         print("7. Deshacer última operación")
+        print("8. Buscar cliente por código")
         print("0. Salir")
         opcion = input("Elige una opción: ").strip()
 
@@ -241,20 +248,28 @@ def main() -> None:
             if opcion == "1":
                 registrar_cliente(clientes)
             elif opcion == "2":
-                siguiente = crear_pedido(clientes, siguiente, espera, operaciones)
+                siguiente = crear_pedido(clientes, siguiente, espera, operaciones, pedidos)
             elif opcion == "3":
                 mostrar_historial(clientes)
             elif opcion == "4":
                 asignar_pedido(espera, operaciones)
             elif opcion == "5":
-                cancelar_pedido(clientes, espera, operaciones)
+                cancelar_pedido(pedidos, espera, operaciones)
             elif opcion == "6":
                 if espera.esta_vacia():
                     print("No hay pedidos en espera.")
                 else:
                     espera.mostrar_nodos()
             elif opcion == "7":
-                deshacer(clientes, espera, operaciones)
+                deshacer(clientes, espera, operaciones, pedidos)
+            elif opcion == "8":
+                codigo = int(input("Código del cliente: "))
+                cliente = buscar_cliente(clientes, codigo)
+                if cliente is None:
+                    print("No se encontró el cliente.")
+                else:
+                    print(f"Código: {cliente.codigo} | Nombre: {cliente.nombre} | "
+                          f"Teléfono: {cliente.telefono} | Barrio: {cliente.barrio}")
             elif opcion == "0":
                 return
             else:

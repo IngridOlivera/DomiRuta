@@ -4,7 +4,7 @@ from estructuras.nodo import Nodo
 
 T = TypeVar("T")
 
-def sumar_valores(nodo: Nodo[T]) -> float:
+def sumar_valores(nodo: Nodo[T] | None) -> float:
     """Suma los valores de los pedidos """
 
     # Caso base: no hay nodos para sumar 

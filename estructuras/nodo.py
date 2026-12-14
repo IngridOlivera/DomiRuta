@@ -27,9 +27,9 @@ class Nodo(Generic[T]):
         self._siguiente = siguiente
 
     def obtener_anterior(self) -> Nodo[T] | None:
-        """Metodo publico que permite obtener el siguiente nodo"""
+        """Metodo publico que permite obtener el nodo anterior"""
         return self._anterior
         
     def insertar_anterior(self, anterior: Nodo[T] | None) -> None:
-        """Metodo publico que permite asignar un nodo al siguiente"""
+        """Metodo publico que permite asignar un nodo al anterior"""
         self._anterior = anterior

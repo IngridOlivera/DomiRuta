@@ -1,15 +1,18 @@
 from modelo.operacion import Operacion
 from estructuras.nodo import Nodo
+from typing import Generic, TypeVar
 
-class Pila:
+T = TypeVar("T")
+
+class Pila(Generic[T]):
     """Estructura que permite apilar nodos, para atenderlos según el último que llegó."""
 
     def __init__(self) -> None:
-        self._operacion: Operacion = None
-        self._cima: Nodo = None
+        self._operacion: Operacion | None = None
+        self._cima: Nodo[T] | None = None
         self._tamano: int = 0
 
-    def apilar(self, nodo: Nodo) -> None:
+    def apilar(self, nodo: Nodo[T]) -> None:
         """Añade un nuevo nodo a la pila."""
         if self.esta_vacia():
             self._cima = nodo
@@ -20,8 +23,8 @@ class Pila:
 
         self._tamano += 1
 
-    def desapilar(self) -> Nodo | None:
-        """Elimina un nodo de la pila."""
+    def desapilar(self) -> Nodo[T]:
+        """Retira y retorna el nodo de la cima; si está vacía, lanza IndexError."""
         if self.esta_vacia():
             raise IndexError("La pila está vacia.")
 
@@ -32,7 +35,7 @@ class Pila:
         return atendido
 
 
-    def cima(self) -> Nodo | None:
+    def cima(self) -> Nodo[T] | None:
         """Retorna el nodo que está en la cima de la pila."""
         return self._cima
 
@@ -41,5 +44,5 @@ class Pila:
         return self._tamano == 0
 
     def __len__(self) -> int:
-        """Regtorna la longitud de la pila."""
+        """Retorna la longitud de la pila."""
         return self._tamano

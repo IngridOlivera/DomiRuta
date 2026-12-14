@@ -33,23 +33,25 @@ def contar_urgentes(nodo: Nodo[T] | None) -> int:
     return urgentes + contar_urgentes(nodo.obtener_siguiente())
 
 
-def buscar_recursivo(nodo: Nodo[T] | None, dato: T) -> Nodo[T] | None:
-    """Busca el nodo que corresponde al dato dado y lo retorna."""
-    posicion = -1
+def buscar_recursivo(nodo: Nodo[T] | None, dato: T) -> int:
+    """Retorna la posición del dato o -1 si no se encuentra."""
 
     # Caso base: No existen nodos para validar o se llego al final sin encontrar el dato.
     if nodo is None:
-        return posicion
+        return -1
 
     # Caso base: El nodo actual contiene el dato buscado.
     if nodo.obtener_dato() == dato:
-        posicion += 1
-    else:
-        # Caso recursivo: Busca el dato para el nodo siguiente.
-        # Es recursion de cola ya que retorna directamente el resultado de la llamada. 
-        posicion += 1 + buscar_recursivo(nodo.obtener_siguiente(), dato)
+        return 0
+    
+    # Caso recursivo: Busca el dato en los nodos siguientes.
+    # Es recursion lineal, ya que la posición se calcula después de la llamada recursiva.
+    posicion = buscar_recursivo(nodo.obtener_siguiente(), dato)
 
-    return posicion
+    if posicion == -1:
+        return -1
+
+    return posicion + 1
 
 def invertir_lista (nodo: Nodo[T] | None) -> Nodo [T] | None:
     """Retorna el ultimo nodo como la nueva cabeza y actualiza sus referencias

@@ -159,6 +159,29 @@ class ArbolBST(Generic[T]):
             yield nodo.obtener_dato()
             yield from self._inorden(nodo.obtener_siguiente())
 
+    def en_rango(self, minimo: T, maximo: T) -> Iterator[T]:
+        """Retorna en orden los datos entre los límites, incluidos ambos."""
+        if maximo < minimo:
+            raise ValueError("El límite inicial no puede ser mayor que el final.")
+        
+        yield from self._en_rango(self._raiz, minimo, maximo)
+
+    def _en_rango(self, nodo: Nodo[T] | None, minimo: T, maximo: T) -> Iterator[T]:
+        """Recorre las ramas que pueden contener datos dentro del rango."""
+        if nodo is None:
+            return
+        
+        dato = nodo.obtener_dato()
+
+        if minimo < dato:
+            yield from self._en_rango(nodo.obtener_anterior(), minimo, maximo)
+
+        if not dato < minimo and not maximo < dato:
+            yield dato
+            
+        if dato < maximo:
+            yield from self._en_rango(nodo.obtener_siguiente(), minimo, maximo)
+
     def postorden(self) -> Iterator[T]:
         """Recorre rama izquierda, rama derecha y raíz."""
         yield from self._postorden(self._raiz)

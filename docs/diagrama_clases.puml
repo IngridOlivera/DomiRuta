@@ -1,0 +1,198 @@
+@startuml DomiRuta
+title DomiRuta - Diagrama de clases
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+package "modelo" {
+  class Cliente {
+    +codigo: int
+    +nombre: str
+    +telefono: str
+    +barrio: str
+    +historial: ListaEnlazada[Pedido]
+    +__lt__(otro: Cliente): bool
+    +__eq__(otro: object): bool
+  }
+
+  class Pedido {
+    +id: int
+    +codigo_cliente: int
+    +descripcion: str
+    +valor: float
+    +barrio_dedstino: str
+    +urgente: bool
+    +estado: EstadoPedido
+    +__str__(): str
+  }
+
+  enum EstadoPedido {
+    EN_ESPERA
+    ASIGNADO
+    ENTREGADO
+    CANCELADO
+  }
+
+  class Operacion {
+    +tipo: str
+    +dato_afectado
+    +estado_anterior
+  }
+}
+
+package "estructuras" {
+  class "Nodo<T>" as Nodo {
+    -_dato: T
+    -_siguiente: Nodo | None
+    -_anterior: Nodo | None
+    +actualizar_dato(dato: T): None
+    +obtener_dato(): T
+    +obtener_siguiente(): Nodo | None
+    +insertar_siguiente(siguiente: Nodo | None): None
+    +obtener_anterior(): Nodo | None
+    +insertar_anterior(anterior: Nodo | None): None
+  }
+
+  class "ListaEnlazada<T>" as ListaEnlazada {
+    -_cabeza: Nodo | None
+    -_ultimo: Nodo | None
+    -_tamano: int
+    +insertar_inicio(dato: T): None
+    +insertar_final(dato: T): None
+    +insertar_en(pos: int, dato: T): None
+    +eliminar(dato: T): bool
+    +buscar(dato: T): int
+    +obtener(pos: int): Nodo
+    +esta_vacia(): bool
+    +__len__(): int
+    +__str__(): str
+  }
+
+  class Pila {
+    -_operacion: Operacion | None
+    -_cima: Nodo | None
+    -_tamano: int
+    +apilar(nodo: Nodo): None
+    +desapilar(): Nodo | None
+    +cima(): Nodo | None
+    +esta_vacia(): bool
+    +__len__(): int
+  }
+
+  class Cola {
+    -_nodo: Nodo | None
+    -_tamano: int
+    +encolar(nodo: Nodo): None
+    +desencolar(): Nodo | None
+    +frente(): Nodo | None
+    +esta_vacia(): bool
+    +mostrar_nodos(): None
+    +__len__(): int
+  }
+
+  class ColaPrioridad {
+    -_normal: Cola
+    -_urgente: Cola
+    +encolar(nodo: Nodo): None
+    +desencolar(): Nodo | None
+    +frente(): Nodo | None
+    +esta_vacia(): bool
+    +mostrar_nodos(): None
+    +__len__(): int
+  }
+
+  class "TablaHash<T>" as TablaHash {
+    -_capacidad: int
+    -_tabla: arreglo
+    -_tamano: int
+    +insertar(clave: int, valor: T): None
+    +buscar(clave: int): T | None
+    +eliminar(clave: int): bool
+    +factor_carga(): float
+    -_funcion_hash(clave: int): int
+    -_redimensionar(): None
+    -_siguiente_primo(numero: int): int
+  }
+
+  class "_Entrada<T>" as Entrada {
+    +clave: int
+    +valor: T
+  }
+
+  class "ArbolBST<T>" as ArbolBST {
+    -_raiz: Nodo | None
+    +insertar(dato: T): None
+    +buscar(dato: T): T | None
+    +eliminar(dato: T): bool
+    +minimo(): T | None
+    +maximo(): T | None
+    +altura(): int
+    +contar_nodos(): int
+    +contar_hojas(): int
+    +preorden(): Iterator[T]
+    +inorden(): Iterator[T]
+    +postorden(): Iterator[T]
+    +por_niveles(): Iterator[T]
+    +en_rango(minimo: T, maximo: T): Iterator[T]
+  }
+}
+
+package "servicios" {
+  class DirectorioClientes {
+    -_arbol: ArbolBST[Cliente]
+    +insertar(cliente: Cliente): None
+    +clientes_ordenados(): Iterator[Cliente]
+    +clientes_en_rango(inicio: int, fin: int): Iterator[Cliente]
+  }
+}
+
+class "main.py" as Main <<módulo>> {
+  +registrar_cliente(clientes, directorio)
+  +buscar_cliente(clientes, codigo)
+  +crear_pedido(clientes, siguiente, espera, operaciones, pedidos)
+  +asignar_pedido(espera, operaciones)
+  +cancelar_pedido(pedidos, espera, operaciones)
+  +deshacer(clientes, espera, operaciones, pedidos)
+  +mostrar_historial(clientes)
+  +main()
+}
+
+class "util.recursion" as Recursion <<módulo>> {
+  +sumar_valores(nodo): float
+  +contar_urgentes(nodo): int
+  +buscar_recursivo(nodo, dato): int
+  +invertir_lista(nodo): Nodo | None
+}
+
+Cliente *-- ListaEnlazada : historial
+ListaEnlazada ..> Pedido : historial de pedidos
+Pedido --> EstadoPedido : estado
+Operacion --> Pedido : dato_afectado
+Operacion --> EstadoPedido : estado_anterior
+DirectorioClientes *-- ArbolBST : _arbol
+DirectorioClientes ..> Cliente : organiza
+ColaPrioridad *-- "2" Cola : _normal y _urgente
+ListaEnlazada --> Nodo : cabeza y último
+Pila --> Nodo : cima
+Cola --> Nodo : frente
+ArbolBST --> Nodo : raíz
+Nodo --> Nodo : anterior / siguiente
+TablaHash --> ListaEnlazada : posiciones con colisiones
+ListaEnlazada ..> Entrada : entradas hash
+ArbolBST ..> Cola : recorrido por niveles
+ListaEnlazada ..> Recursion : búsqueda
+Recursion ..> Nodo
+Main ..> TablaHash : clientes
+Main ..> DirectorioClientes
+Main ..> ColaPrioridad : espera
+Main ..> Pila : operaciones
+Main ..> Recursion : historial
+
+note bottom of Nodo
+  En el árbol, anterior se usa como hijo izquierdo
+  y siguiente como hijo derecho. La cola crea nodos
+  separados para recorrer el árbol por niveles.
+end note
+
+@enduml

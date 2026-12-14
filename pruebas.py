@@ -1,5 +1,13 @@
 import unittest
+from unittest.mock import patch
+from estructuras.cola_prioridad import ColaPrioridad
 from estructuras.lista_enlazada import ListaEnlazada
+from estructuras.nodo import Nodo
+from estructuras.pila import Pila
+from estructuras.tabla_hash import TablaHash
+from main import cancelar_pedido, crear_pedido, deshacer
+from modelo.cliente import Cliente
+from modelo.pedido import EstadoPedido, Pedido
 from util.recursion import invertir_lista
 
 class PruebasDomiRuta(unittest.TestCase):
@@ -26,6 +34,36 @@ class PruebasDomiRuta(unittest.TestCase):
             self.assertEqual(nodo.obtener_dato(), valor_esperado)
             nodo = nodo.obtener_siguiente()
         self.assertIsNone(nodo)
+
+    def test_03_cancelar_y_deshacer(self):
+        """Un pedido cancelado vuelve a estar en espera al deshacer."""
+        clientes = TablaHash()
+        cliente = Cliente(1, "Ana", "123", "Centro")
+        clientes.insertar(cliente.codigo, cliente)
+        pedidos = ListaEnlazada()
+        espera = ColaPrioridad()
+        operaciones = Pila()
+
+        with patch("builtins.input", side_effect=("1", "Almuerzo", "10000", "Centro", "n")):
+            crear_pedido(clientes, 1, espera, operaciones, pedidos)
+        pedido = pedidos.obtener(0).obtener_dato()
+        with patch("builtins.input", return_value="1"):
+            cancelar_pedido(pedidos, espera, operaciones)
+        self.assertEqual(pedido.estado, EstadoPedido.CANCELADO)
+        self.assertTrue(espera.esta_vacia())
+        deshacer(clientes, espera, operaciones, pedidos)
+        self.assertEqual(pedido.estado, EstadoPedido.EN_ESPERA)
+        self.assertIs(espera.desencolar().obtener_dato(), pedido)
+
+    def test_04_orden_de_prioridad(self):
+        """Los urgentes salen primero y se conserva el orden de llegada."""
+        espera = ColaPrioridad()
+        for identificador, urgente in ((1, False), (2, True), (3, False), (4, True)):
+            pedido = Pedido(identificador, 1, "Pedido", 1, "Centro", urgente, EstadoPedido.EN_ESPERA)
+            espera.encolar(Nodo(pedido))
+        for identificador in (2, 4, 1, 3):
+            self.assertEqual(espera.desencolar().obtener_dato().id, identificador)
+        self.assertTrue(espera.esta_vacia())
 
 class PruebasListaEnlazada(unittest.TestCase):
     """Pruebas adicionales de los métodos de la lista enlazada."""
@@ -127,6 +165,42 @@ class PruebasListaEnlazada(unittest.TestCase):
         self.lista.insertar_final("A")
         self.lista.insertar_final("B")
         self.assertEqual(str(self.lista), "{A,B}")
+
+class PruebasTablaHash(unittest.TestCase):
+    """Comprueba las operaciones y los casos mínimos de la tabla hash."""
+
+    def test_colisiones(self):
+        tabla = TablaHash()
+        for clave in (3, 14, 25):
+            tabla.insertar(clave, str(clave))
+        self.assertEqual(len(tabla._tabla[3]), 3)
+        for clave in (3, 14, 25):
+            self.assertEqual(tabla.buscar(clave), str(clave))
+
+    def test_redimensionamiento_conserva_los_datos(self):
+        tabla = TablaHash()
+        for clave in range(12):
+            tabla.insertar(clave, str(clave))
+        self.assertEqual(tabla._capacidad, 23)
+        for clave in range(12):
+            self.assertEqual(tabla.buscar(clave), str(clave))
+        self.assertAlmostEqual(tabla.factor_carga(), 12 / 23)
+
+    def test_actualizar_y_eliminar_claves_con_colisiones(self):
+        tabla = TablaHash()
+        tabla.insertar(3, "A")
+        tabla.insertar(14, "B")
+        tabla.insertar(25, "C")
+        tabla.insertar(14, "actualizado")
+        self.assertEqual(tabla.buscar(14), "actualizado")
+        self.assertAlmostEqual(tabla.factor_carga(), 3 / 11)
+        self.assertTrue(tabla.eliminar(14))
+        self.assertIsNone(tabla.buscar(14))
+        self.assertEqual(tabla.buscar(3), "A")
+        self.assertEqual(tabla.buscar(25), "C")
+        self.assertFalse(tabla.eliminar(14))
+        self.assertAlmostEqual(tabla.factor_carga(), 2 / 11)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

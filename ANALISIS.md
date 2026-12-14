@@ -1,10 +1,10 @@
-# Análisis - Fase 1
+# Análisis - Fases 1 y 2
 
 ## Lista enlazada
 
-Para almacenar los clientes se utiliza una lista enlazada. Cada nodo guarda un dato y una referencia al siguiente nodo. Además, cada cliente tiene una lista enlazada con su historial de pedidos.
+En la primera fase se utilizó una lista enlazada para guardar los clientes. En la fase 2, esta lista se reemplaza por una tabla hash para buscar los clientes por su código. La lista enlazada se sigue utilizando para guardar el historial de pedidos de cada cliente y para las colisiones de la tabla hash.
 
-La lista conserva una referencia al primer nodo y otra al último. Esto permite agregar un dato al final sin recorrer toda la lista. Para buscar un dato o llegar a una posición, en cambio, es necesario recorrer los nodos desde el inicio hasta encontrarlo o terminar la lista.
+Cada nodo guarda un dato y una referencia al siguiente nodo. La lista tiene una referencia al primero y otra al último, por lo que puede agregar un dato al final sin recorrerla. Para buscar un dato o llegar a una posición, se recorren los nodos desde el inicio.
 
 ## Recursión
 
@@ -21,10 +21,39 @@ Python tiene un límite para la cantidad de llamadas recursivas que pueden estar
 
 En DomiRuta, las funciones recursivas avanzan un nodo por cada llamada. Por eso, si un historial tiene muchos pedidos, se puede alcanzar el límite y generar un `RecursionError`. Cuando esto ocurre al calcular el total, el programa muestra un mensaje al usuario.
 
-## Pruebas de la fase
+## Pila y deshacer operaciones
 
-En `pruebas.py` se comprueba el funcionamiento de la lista enlazada, incluyendo inserciones, búsquedas, eliminaciones y posiciones inválidas. También se prueban los dos casos mínimos del proyecto que corresponden a esta fase: eliminar de una lista vacía e invertir una lista de cuatro elementos. En la última ejecución disponible, las 16 pruebas pasaron.
+La pila guarda las operaciones realizadas sobre los pedidos. Como el último elemento que se apila es el primero que se retira, permite deshacer la operación más reciente. En el sistema se registra la creación, la asignación y la cancelación de pedidos, junto con la información necesaria para revertir cada una.
+
+## Colas y prioridad de pedidos
+
+Los pedidos que se crean se agregan a una cola de prioridad. Para implementarla se usaron dos colas internas: una para los urgentes y otra para los normales. Se eligió esta forma porque permite separar los dos tipos de pedidos y conservar el orden de llegada dentro de cada grupo.
+
+Al asignar un pedido, primero se revisa la cola de urgentes. Si está vacía, se toma el primer pedido de la cola normal. El pedido asignado cambia su estado a `ASIGNADO`.
+
+## Tabla hash
+
+En la fase 2 se incorporó una tabla hash para registrar y buscar clientes por código. La tabla comienza con un arreglo de 11 posiciones y calcula la posición de cada código con `codigo % capacidad`.
+
+Si dos códigos producen la misma posición, se guardan en una lista enlazada dentro de esa posición, esto se conoce como encadenamiento por colisión.
+
+El factor de carga se calcula dividiendo la cantidad de elementos entre la capacidad. Cuando supera 0,75, se crea un arreglo más grande y se vuelven a ubicar los elementos con la nueva capacidad. La primera ampliación pasa de 11 a 23 posiciones.
 
 ## Comparación de búsqueda
 
-Pendiente para la fase 2.
+Se generaron 10.000 clientes con códigos diferentes y se guardaron los mismos datos en una lista enlazada y una tabla hash. Después se seleccionaron 1.000 códigos existentes y se buscaron en ambas estructuras. Para medir los tiempos se utilizó `time.perf_counter()`; la medición incluye las búsquedas, no la creación de los clientes.
+
+| Estructura | Tiempo para 1.000 búsquedas | Clientes encontrados |
+|---|---:|---:|
+| Lista enlazada | 0,524648 segundos | 1.000 de 1.000 |
+| Tabla hash | 0,000891 segundos | 1.000 de 1.000 |
+
+En esta ejecución, la tabla hash fue más rápida. La lista enlazada debe recorrer los nodos hasta encontrar cada cliente, mientras que la tabla calcula una posición y busca entre los elementos que quedaron allí. El resultado puede variar según el equipo, las colisiones y la cantidad de datos.
+
+Para repetir el experimento se puede ejecutar `python experimento_busquedas.py`. Se usó una semilla fija para generar los códigos y poder repetir las mismas búsquedas.
+
+## Pruebas
+
+En `pruebas.py` se revisan las operaciones de la lista enlazada y los casos mínimos disponibles hasta la fase 2: eliminar de una lista vacía, invertir una lista, cancelar un pedido y deshacer la operación, atender los pedidos según su prioridad, manejar colisiones en la tabla hash y conservar los datos al redimensionarla.
+
+En la última ejecución realizada pasaron las 21 pruebas. Los casos del árbol binario quedan pendientes para la fase 3.

@@ -12,7 +12,7 @@ Las funciones recursivas trabajan con un nodo a la vez. Cada una tiene un caso b
 
 - `sumar_valores` suma el valor de los pedidos del historial. Cuando no hay más nodos retorna cero y, al terminar las llamadas, se completan las sumas.
 - `contar_urgentes` cuenta los pedidos marcados como urgentes. Al llegar al final retorna cero y suma uno por cada pedido urgente encontrado.
-- `buscar_recursivo` busca un dato y retorna el nodo que lo contiene. Si llega al final sin encontrarlo, retorna `None`.
+- `buscar_recursivo` busca un dato y retorna su posición. Si llega al final sin encontrarlo, retorna `-1`.
 - `invertir_lista` cambia las referencias entre los nodos para invertir su orden y retorna la nueva cabeza. Si la lista está vacía, retorna `None`.
 
 ## Límite de recursión en Python
@@ -41,7 +41,7 @@ El factor de carga se calcula dividiendo la cantidad de elementos entre la capac
 
 ## Comparación de búsqueda
 
-Se generaron 10.000 clientes con códigos diferentes y se guardaron los mismos datos en una lista enlazada y una tabla hash. Después se seleccionaron 1.000 códigos existentes y se buscaron en ambas estructuras. Para medir los tiempos se utilizó `time.perf_counter()`; la medición incluye las búsquedas, no la creación de los clientes.
+Se generaron 10.000 clientes con códigos diferentes y se guardaron los mismos datos en una lista enlazada y una tabla hash. Después se seleccionaron 1.000 códigos existentes y se buscaron en ambas estructuras Para medir los tiempos se utilizó `time.perf_counter()`; la medición se hizo a partir de las búsquedas, no de la creación de los clientes.
 
 | Estructura | Tiempo para 1.000 búsquedas | Clientes encontrados |
 |---|---:|---:|
